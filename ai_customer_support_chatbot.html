@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexaSupport – AI Customer Support</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --brand:#0F4C81;--brand-light:#1A6BB5;--brand-dark:#093660;
+    --accent:#00C9A7;--accent2:#FF6B6B;
+    --bg:#F0F4F8;--surface:#FFFFFF;--surface2:#F8FAFC;
+    --text:#1A202C;--text2:#4A5568;--text3:#718096;
+    --border:#E2E8F0;--shadow:0 4px 24px rgba(15,76,129,0.10);
+    --radius:18px;--radius-sm:10px;
+    --font:'Sora',sans-serif;--mono:'JetBrains Mono',monospace;
+  }
+  body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+  /* NAV */
+  nav{background:var(--brand);padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 16px rgba(9,54,96,0.3);position:sticky;top:0;z-index:100}
+  .nav-logo{display:flex;align-items:center;gap:10px;color:#fff;font-size:1.2rem;font-weight:700;letter-spacing:-0.02em}
+  .logo-dot{width:32px;height:32px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--brand-dark);flex-shrink:0}
+  .nav-links{display:flex;gap:2rem;list-style:none}
+  .nav-links a{color:rgba(255,255,255,0.8);text-decoration:none;font-size:0.875rem;font-weight:500;transition:color .2s;cursor:pointer}
+  .nav-links a:hover{color:#fff}
+  .nav-cta{background:var(--accent);color:var(--brand-dark);padding:8px 20px;border-radius:50px;font-size:0.875rem;font-weight:600;border:none;cursor:pointer;transition:all .2s}
+  .nav-cta:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,201,167,0.4)}
+
+  /* HERO */
+  .hero{background:linear-gradient(135deg,var(--brand-dark) 0%,var(--brand) 50%,#1A5C9A 100%);padding:5rem 2rem 3rem;text-align:center;color:#fff;position:relative;overflow:hidden}
+  .hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+  .hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);padding:6px 16px;border-radius:50px;font-size:0.8rem;font-weight:500;margin-bottom:1.5rem;backdrop-filter:blur(4px)}
+  .badge-dot{width:8px;height:8px;background:var(--accent);border-radius:50%;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.3)}}
+  .hero h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;letter-spacing:-0.03em;line-height:1.15;margin-bottom:1.2rem}
+  .hero h1 span{color:var(--accent)}
+  .hero p{font-size:1.1rem;color:rgba(255,255,255,0.75);max-width:520px;margin:0 auto 2rem;line-height:1.7}
+  .hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+  .btn-primary{background:var(--accent);color:var(--brand-dark);padding:13px 28px;border-radius:50px;font-weight:700;font-size:0.95rem;border:none;cursor:pointer;transition:all .2s;font-family:var(--font)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,201,167,0.45)}
+  .btn-outline{background:transparent;color:#fff;padding:13px 28px;border-radius:50px;font-weight:600;font-size:0.95rem;border:2px solid rgba(255,255,255,0.4);cursor:pointer;transition:all .2s;font-family:var(--font)}
+  .btn-outline:hover{background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,.8)}
+  .hero-stats{display:flex;justify-content:center;gap:3rem;margin-top:3rem;padding-top:2rem;border-top:1px solid rgba(255,255,255,0.15)}
+  .stat-item{text-align:center}
+  .stat-num{font-size:1.8rem;font-weight:700;color:var(--accent)}
+  .stat-label{font-size:0.78rem;color:rgba(255,255,255,0.6);margin-top:2px}
+
+  /* MAIN LAYOUT */
+  .main{max-width:1200px;margin:0 auto;padding:3rem 1.5rem}
+  .section-title{font-size:1.5rem;font-weight:700;letter-spacing:-0.02em;margin-bottom:0.5rem;color:var(--text)}
+  .section-sub{color:var(--text3);font-size:0.9rem;margin-bottom:2rem}
+
+  /* DEMO TABS */
+  .tabs{display:flex;gap:8px;margin-bottom:2rem;background:var(--surface);padding:6px;border-radius:var(--radius);border:1px solid var(--border)}
+  .tab{flex:1;padding:10px;border-radius:calc(var(--radius) - 4px);border:none;background:transparent;font-family:var(--font);font-size:0.85rem;font-weight:500;color:var(--text3);cursor:pointer;transition:all .2s}
+  .tab.active{background:var(--brand);color:#fff;box-shadow:0 2px 8px rgba(15,76,129,0.3)}
+  .tab:hover:not(.active){background:var(--surface2);color:var(--text2)}
+
+  /* CHAT WIDGET */
+  .chat-demo{display:flex;gap:1.5rem;align-items:flex-start}
+  .chat-window{flex:1;background:var(--surface);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--border);display:flex;flex-direction:column;height:580px}
+  .chat-header{background:var(--brand);padding:1rem 1.25rem;color:#fff;display:flex;align-items:center;gap:12px}
+  .chat-avatar{width:42px;height:42px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;flex-shrink:0;color:var(--brand-dark)}
+  .chat-info{flex:1}
+  .chat-name{font-weight:600;font-size:0.95rem}
+  .chat-status{font-size:0.75rem;color:rgba(255,255,255,0.7);display:flex;align-items:center;gap:5px}
+  .status-dot{width:7px;height:7px;background:#4ADE80;border-radius:50%}
+  .chat-actions{display:flex;gap:10px;opacity:.8}
+  .chat-actions svg{width:20px;height:20px;stroke:#fff;fill:none;cursor:pointer}
+
+  .chat-messages{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:10px;background:#EEF2F7}
+  .chat-messages::-webkit-scrollbar{width:4px}
+  .chat-messages::-webkit-scrollbar-thumb{background:rgba(15,76,129,.2);border-radius:2px}
+
+  .msg{display:flex;flex-direction:column;max-width:78%}
+  .msg.bot{align-self:flex-start}
+  .msg.user{align-self:flex-end;align-items:flex-end}
+  .msg-bubble{padding:10px 14px;border-radius:16px;font-size:0.875rem;line-height:1.55;word-break:break-word}
+  .msg.bot .msg-bubble{background:var(--surface);color:var(--text);border-bottom-left-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,0.08)}
+  .msg.user .msg-bubble{background:var(--brand);color:#fff;border-bottom-right-radius:4px}
+  .msg-time{font-size:0.68rem;color:var(--text3);margin-top:3px;padding:0 4px}
+  .msg-name{font-size:0.72rem;color:var(--text3);margin-bottom:3px;padding:0 4px;font-weight:600}
+
+  .typing{display:flex;align-items:center;gap:4px;padding:10px 14px;background:var(--surface);border-radius:16px;border-bottom-left-radius:4px;width:fit-content;box-shadow:0 1px 4px rgba(0,0,0,0.08)}
+  .typing span{width:8px;height:8px;background:var(--text3);border-radius:50%;animation:bounce .8s infinite}
+  .typing span:nth-child(2){animation-delay:.15s}
+  .typing span:nth-child(3){animation-delay:.3s}
+  @keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+
+  .quick-replies{display:flex;gap:8px;flex-wrap:wrap;padding:0 1rem .75rem}
+  .qr-chip{padding:6px 14px;border-radius:50px;border:1.5px solid var(--brand);color:var(--brand);font-size:0.78rem;font-weight:500;cursor:pointer;background:transparent;font-family:var(--font);transition:all .2s;white-space:nowrap}
+  .qr-chip:hover{background:var(--brand);color:#fff}
+
+  .chat-input-area{padding:12px 14px;background:var(--surface);border-top:1px solid var(--border);display:flex;align-items:center;gap:10px}
+  .chat-input{flex:1;border:1.5px solid var(--border);border-radius:50px;padding:10px 16px;font-family:var(--font);font-size:0.875rem;color:var(--text);outline:none;transition:border .2s;background:var(--surface2)}
+  .chat-input:focus{border-color:var(--brand)}
+  .send-btn{width:40px;height:40px;border-radius:50%;background:var(--brand);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+  .send-btn:hover{background:var(--brand-light);transform:scale(1.05)}
+  .send-btn svg{width:18px;height:18px;stroke:#fff;fill:none}
+  .attach-btn{width:34px;height:34px;border-radius:50%;background:transparent;border:1.5px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+  .attach-btn:hover{border-color:var(--brand);background:var(--surface2)}
+  .attach-btn svg{width:16px;height:16px;stroke:var(--text3);fill:none}
+
+  /* SIDE PANEL */
+  .side-panel{width:240px;display:flex;flex-direction:column;gap:1rem;flex-shrink:0}
+  .info-card{background:var(--surface);border-radius:var(--radius-sm);padding:1rem;border:1px solid var(--border)}
+  .info-card-title{font-size:0.78rem;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.75rem}
+  .info-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:0.8rem}
+  .info-row:last-child{border:none}
+  .info-label{color:var(--text3)}
+  .info-val{font-weight:600;color:var(--text)}
+  .status-badge{padding:2px 10px;border-radius:50px;font-size:0.72rem;font-weight:600}
+  .badge-green{background:#D1FAE5;color:#065F46}
+  .badge-blue{background:#DBEAFE;color:#1E40AF}
+  .badge-orange{background:#FEF3C7;color:#92400E}
+
+  /* FAQ */
+  .faq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+  .faq-card{background:var(--surface);border-radius:var(--radius-sm);padding:1.25rem;border:1px solid var(--border);cursor:pointer;transition:all .2s}
+  .faq-card:hover{border-color:var(--brand);box-shadow:0 4px 16px rgba(15,76,129,.1);transform:translateY(-2px)}
+  .faq-icon{width:38px;height:38px;background:#EBF4FF;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:.75rem;font-size:1.1rem}
+  .faq-q{font-weight:600;font-size:0.875rem;color:var(--text);margin-bottom:.4rem}
+  .faq-a{font-size:0.8rem;color:var(--text3);line-height:1.55}
+  .faq-arrow{color:var(--brand);font-size:1rem;margin-top:.5rem}
+
+  /* BRANDING */
+  .brand-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}
+  .brand-swatch{border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border)}
+  .swatch-color{height:80px}
+  .swatch-info{padding:.75rem;background:var(--surface)}
+  .swatch-name{font-weight:600;font-size:.8rem}
+  .swatch-hex{font-size:.75rem;color:var(--text3);font-family:var(--mono)}
+  .font-demo{background:var(--surface);border-radius:var(--radius-sm);padding:1.5rem;border:1px solid var(--border)}
+  .font-big{font-size:2.2rem;font-weight:700;color:var(--brand);letter-spacing:-.03em}
+  .font-sub{font-size:.85rem;color:var(--text3);margin-top:.25rem}
+
+  /* ANALYTICS */
+  .metrics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin-bottom:1.5rem}
+  .metric{background:var(--surface);border-radius:var(--radius-sm);padding:1.25rem;border:1px solid var(--border);text-align:center}
+  .metric-num{font-size:1.8rem;font-weight:700;color:var(--brand);letter-spacing:-.02em}
+  .metric-label{font-size:0.75rem;color:var(--text3);margin-top:.25rem}
+  .metric-change{font-size:.72rem;font-weight:600;margin-top:.4rem}
+  .change-up{color:#059669}
+  .change-dn{color:#DC2626}
+
+  /* PHASES */
+  .phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem}
+  .phase-card{background:var(--surface);border-radius:var(--radius-sm);padding:1.25rem;border:1px solid var(--border);position:relative;overflow:hidden}
+  .phase-card.done{border-color:#10B981;background:linear-gradient(135deg,#ECFDF5,#F0FDF4)}
+  .phase-card.active{border-color:var(--brand);background:linear-gradient(135deg,#EBF4FF,#F0F7FF)}
+  .phase-num{font-size:2rem;font-weight:800;color:rgba(15,76,129,.1);position:absolute;top:8px;right:12px;font-family:var(--mono)}
+  .phase-icon{font-size:1.4rem;margin-bottom:.5rem}
+  .phase-title{font-weight:700;font-size:.875rem;color:var(--text);margin-bottom:.3rem}
+  .phase-desc{font-size:.78rem;color:var(--text3);line-height:1.5}
+  .phase-status{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:700;margin-top:.5rem;padding:3px 10px;border-radius:50px}
+  .ps-done{background:#D1FAE5;color:#065F46}
+  .ps-active{background:#DBEAFE;color:#1E40AF}
+  .ps-pending{background:#F3F4F6;color:#6B7280}
+
+  /* PORTFOLIO SECTION */
+  .portfolio-demo{background:linear-gradient(135deg,var(--brand-dark),var(--brand));border-radius:var(--radius);padding:2rem;color:#fff;display:flex;gap:2rem;align-items:center;flex-wrap:wrap}
+  .portfolio-left{flex:1;min-width:200px}
+  .portfolio-left h3{font-size:1.3rem;font-weight:700;margin-bottom:.5rem}
+  .portfolio-left p{font-size:.875rem;color:rgba(255,255,255,.7);line-height:1.6}
+  .portfolio-skills{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+  .skill-tag{padding:4px 12px;background:rgba(255,255,255,.15);border-radius:50px;font-size:.75rem;font-weight:500}
+  .portfolio-right{flex:1;min-width:200px;background:rgba(255,255,255,.08);border-radius:12px;padding:1.25rem;border:1px solid rgba(255,255,255,.15)}
+  .pr-item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:.82rem}
+  .pr-item:last-child{border:none}
+  .pr-label{color:rgba(255,255,255,.65)}
+  .pr-val{font-weight:600;color:#fff}
+
+  /* DEPLOYMENT */
+  .deploy-steps{display:flex;flex-direction:column;gap:.75rem}
+  .deploy-step{background:var(--surface);border-radius:var(--radius-sm);padding:1rem 1.25rem;border:1px solid var(--border);display:flex;align-items:center;gap:1rem}
+  .step-num{width:32px;height:32px;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .step-content{flex:1}
+  .step-title{font-weight:600;font-size:.875rem;color:var(--text)}
+  .step-desc{font-size:.78rem;color:var(--text3);margin-top:2px}
+  .step-badge{padding:4px 12px;background:#EBF4FF;color:var(--brand);border-radius:50px;font-size:.72rem;font-weight:700;white-space:nowrap}
+
+  /* TABS PANEL */
+  .tab-content{display:none}
+  .tab-content.visible{display:block}
+
+  /* FLOATING CHAT BTN */
+  .float-btn{position:fixed;bottom:24px;right:24px;width:58px;height:58px;background:var(--brand);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 24px rgba(15,76,129,.45);z-index:200;transition:all .2s}
+  .float-btn:hover{transform:scale(1.1);background:var(--brand-light)}
+  .float-btn svg{width:28px;height:28px;stroke:#fff;fill:none}
+  .float-badge{position:absolute;top:-2px;right:-2px;width:18px;height:18px;background:var(--accent2);border-radius:50%;font-size:.65rem;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
+
+  /* FOOTER */
+  footer{background:var(--brand-dark);color:rgba(255,255,255,.65);text-align:center;padding:2rem;font-size:.82rem;margin-top:4rem}
+  footer strong{color:#fff}
+
+  /* RESPONSIVE */
+  @media(max-width:700px){
+    .chat-demo{flex-direction:column}
+    .side-panel{width:100%}
+    .hero-stats{gap:1.5rem}
+    .nav-links{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- FLOATING CHAT BUTTON -->
+<div class="float-btn" onclick="openChat()" title="Open Chat">
+  <svg viewBox="0 0 24 24" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+  <div class="float-badge">3</div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="logo-dot">N</div>
+    NexaSupport
+  </div>
+  <ul class="nav-links">
+    <li><a onclick="showTab('chat')">Live Demo</a></li>
+    <li><a onclick="showTab('faq')">FAQ Engine</a></li>
+    <li><a onclick="showTab('brand')">Branding</a></li>
+    <li><a onclick="showTab('analytics')">Analytics</a></li>
+    <li><a onclick="showTab('deploy')">Deploy</a></li>
+  </ul>
+  <button class="nav-cta" onclick="showTab('deploy')">🚀 Deploy Now</button>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge"><span class="badge-dot"></span> Powered by Claude AI</div>
+  <h1>AI Customer Support<br>for <span>Modern Business</span></h1>
+  <p>Deploy an intelligent WhatsApp-style chatbot on your website in minutes. Answer FAQs 24/7, qualify leads, and delight customers — all branded for your business.</p>
+  <div class="hero-btns">
+    <button class="btn-primary" onclick="showTab('chat')">💬 Try Live Demo</button>
+    <button class="btn-outline" onclick="showTab('deploy')">View Deployment Guide</button>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item"><div class="stat-num">24/7</div><div class="stat-label">Always Online</div></div>
+    <div class="stat-item"><div class="stat-num">&lt;1s</div><div class="stat-label">Response Time</div></div>
+    <div class="stat-item"><div class="stat-num">98%</div><div class="stat-label">Satisfaction Rate</div></div>
+    <div class="stat-item"><div class="stat-num">5+</div><div class="stat-label">Industries Ready</div></div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+  <!-- PHASES OVERVIEW -->
+  <div class="phases" style="margin-bottom:2rem">
+    <div class="phase-card done"><div class="phase-num">1</div><div class="phase-icon">🎨</div><div class="phase-title">Website UI</div><div class="phase-desc">Beautiful landing page with hero, nav, branding system.</div><span class="phase-status ps-done">✓ Complete</span></div>
+    <div class="phase-card done"><div class="phase-num">2</div><div class="phase-icon">💬</div><div class="phase-title">Chat Interface</div><div class="phase-desc">WhatsApp-style chat with bubbles, typing indicators, quick replies.</div><span class="phase-status ps-done">✓ Complete</span></div>
+    <div class="phase-card active"><div class="phase-num">3</div><div class="phase-icon">🧠</div><div class="phase-title">AI API</div><div class="phase-desc">Claude AI integration for real-time intelligent responses.</div><span class="phase-status ps-active">⚡ Active</span></div>
+    <div class="phase-card"><div class="phase-num">4</div><div class="phase-icon">🌐</div><div class="phase-title">Deploy Online</div><div class="phase-desc">Vercel/Netlify one-click deploy with custom domain support.</div><span class="phase-status ps-pending">→ Next</span></div>
+    <div class="phase-card"><div class="phase-num">5</div><div class="phase-icon">💼</div><div class="phase-title">Portfolio/Business</div><div class="phase-desc">Turn this into client deliverables or a SaaS product.</div><span class="phase-status ps-pending">→ Planned</span></div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" id="tab-chat" onclick="showTab('chat')">💬 Chat Demo</button>
+    <button class="tab" id="tab-faq" onclick="showTab('faq')">❓ FAQ Engine</button>
+    <button class="tab" id="tab-brand" onclick="showTab('brand')">🎨 Branding</button>
+    <button class="tab" id="tab-analytics" onclick="showTab('analytics')">📊 Analytics</button>
+    <button class="tab" id="tab-deploy" onclick="showTab('deploy')">🚀 Deploy</button>
+  </div>
+
+  <!-- TAB: CHAT DEMO -->
+  <div class="tab-content visible" id="panel-chat">
+    <div class="section-title">Live Chat Interface</div>
+    <div class="section-sub">WhatsApp-style AI support chat — send a message to get AI replies via Claude API</div>
+
+    <div class="chat-demo">
+      <div class="chat-window">
+        <div class="chat-header">
+          <div class="chat-avatar">NS</div>
+          <div class="chat-info">
+            <div class="chat-name">NexaSupport AI</div>
+            <div class="chat-status"><span class="status-dot"></span> Online · Typically replies instantly</div>
+          </div>
+          <div class="chat-actions">
+            <svg viewBox="0 0 24 24" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 01.94 1.18 2 2 0 012.91 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L7.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92"/></svg>
+            <svg viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+          </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+          <div class="msg bot">
+            <div class="msg-name">NexaSupport AI</div>
+            <div class="msg-bubble">👋 Hi there! Welcome to NexaSupport. I'm your AI assistant, ready to help 24/7. How can I assist you today?</div>
+            <div class="msg-time">Just now</div>
+          </div>
+          <div class="msg bot">
+            <div class="msg-bubble">You can ask me about pricing, features, account help, technical support, or anything about our services! ✨</div>
+            <div class="msg-time">Just now</div>
+          </div>
+        </div>
+
+        <div class="quick-replies" id="quickReplies">
+          <button class="qr-chip" onclick="sendQuickReply('What are your pricing plans?')">💰 Pricing</button>
+          <button class="qr-chip" onclick="sendQuickReply('How do I get started?')">🚀 Get Started</button>
+          <button class="qr-chip" onclick="sendQuickReply('I need technical support')">🔧 Tech Support</button>
+          <button class="qr-chip" onclick="sendQuickReply('Tell me about your features')">⭐ Features</button>
+        </div>
+
+        <div class="chat-input-area">
+          <button class="attach-btn">
+            <svg viewBox="0 0 24 24" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+          </button>
+          <input class="chat-input" id="chatInput" type="text" placeholder="Type a message…" onkeypress="handleKeyPress(event)">
+          <button class="send-btn" onclick="sendMessage()">
+            <svg viewBox="0 0 24 24" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="info-card">
+          <div class="info-card-title">Session Info</div>
+          <div class="info-row"><span class="info-label">Status</span><span class="status-badge badge-green">Active</span></div>
+          <div class="info-row"><span class="info-label">Messages</span><span class="info-val" id="msgCount">2</span></div>
+          <div class="info-row"><span class="info-label">Response</span><span class="info-val">&lt;1.2s</span></div>
+          <div class="info-row"><span class="info-label">Model</span><span class="status-badge badge-blue">Claude</span></div>
+          <div class="info-row"><span class="info-label">Language</span><span class="info-val">Auto-detect</span></div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">Quick Topics</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <button onclick="sendQuickReply('What is your refund policy?')" style="padding:7px 12px;background:#EBF4FF;border:none;border-radius:8px;color:var(--brand);font-size:.78rem;font-weight:600;cursor:pointer;text-align:left;font-family:var(--font)">📋 Refund Policy</button>
+            <button onclick="sendQuickReply('How do I cancel my subscription?')" style="padding:7px 12px;background:#EBF4FF;border:none;border-radius:8px;color:var(--brand);font-size:.78rem;font-weight:600;cursor:pointer;text-align:left;font-family:var(--font)">❌ Cancel Subscription</button>
+            <button onclick="sendQuickReply('What integrations do you support?')" style="padding:7px 12px;background:#EBF4FF;border:none;border-radius:8px;color:var(--brand);font-size:.78rem;font-weight:600;cursor:pointer;text-align:left;font-family:var(--font)">🔗 Integrations</button>
+            <button onclick="sendQuickReply('I found a bug, how do I report it?')" style="padding:7px 12px;background:#EBF4FF;border:none;border-radius:8px;color:var(--brand);font-size:.78rem;font-weight:600;cursor:pointer;text-align:left;font-family:var(--font)">🐛 Report Bug</button>
+          </div>
+        </div>
+        <div class="info-card" style="background:linear-gradient(135deg,var(--brand-dark),var(--brand));border:none">
+          <div style="color:#fff;font-size:.8rem;font-weight:700;margin-bottom:.5rem">🔒 Secure Chat</div>
+          <div style="color:rgba(255,255,255,.7);font-size:.75rem;line-height:1.5">All conversations are encrypted end-to-end. Data never sold to third parties.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: FAQ ENGINE -->
+  <div class="tab-content" id="panel-faq">
+    <div class="section-title">FAQ Engine</div>
+    <div class="section-sub">Pre-trained knowledge base — click any card to inject into the chat, or ask AI for instant answers</div>
+
+    <div style="display:flex;gap:.75rem;margin-bottom:1.5rem">
+      <input type="text" id="faqSearch" placeholder="🔍 Search FAQs…" style="flex:1;padding:10px 16px;border:1.5px solid var(--border);border-radius:50px;font-family:var(--font);font-size:.875rem;outline:none;background:var(--surface)" oninput="filterFAQ()" onfocus="this.style.borderColor='var(--brand)'" onblur="this.style.borderColor='var(--border)'">
+      <select id="faqCat" onchange="filterFAQ()" style="padding:10px 16px;border:1.5px solid var(--border);border-radius:50px;font-family:var(--font);font-size:.875rem;outline:none;background:var(--surface);cursor:pointer">
+        <option value="all">All Categories</option>
+        <option value="billing">Billing</option>
+        <option value="product">Product</option>
+        <option value="support">Support</option>
+        <option value="account">Account</option>
+      </select>
+    </div>
+
+    <div class="faq-grid" id="faqGrid">
+    </div>
+  </div>
+
+  <!-- TAB: BRANDING -->
+  <div class="tab-content" id="panel-brand">
+    <div class="section-title">Business Branding System</div>
+    <div class="section-sub">Fully customizable — swap colors, fonts, and logo to match any brand identity</div>
+
+    <div class="brand-grid" style="margin-bottom:1.5rem">
+      <div class="brand-swatch"><div class="swatch-color" style="background:#0F4C81"></div><div class="swatch-info"><div class="swatch-name">Primary Blue</div><div class="swatch-hex">#0F4C81</div></div></div>
+      <div class="brand-swatch"><div class="swatch-color" style="background:#00C9A7"></div><div class="swatch-info"><div class="swatch-name">Accent Teal</div><div class="swatch-hex">#00C9A7</div></div></div>
+      <div class="brand-swatch"><div class="swatch-color" style="background:#1A202C"></div><div class="swatch-info"><div class="swatch-name">Text Dark</div><div class="swatch-hex">#1A202C</div></div></div>
+      <div class="brand-swatch"><div class="swatch-color" style="background:#EEF2F7"></div><div class="swatch-info"><div class="swatch-name">Chat Background</div><div class="swatch-hex">#EEF2F7</div></div></div>
+    </div>
+
+    <div class="font-demo" style="margin-bottom:1rem">
+      <div class="font-big">Sora — Display Font</div>
+      <div class="font-sub">Primary typeface · Weights: 300 · 400 · 500 · 600 · 700</div>
+      <div style="margin-top:1rem;font-size:.875rem;color:var(--text2);line-height:1.7">The quick brown fox jumps over the lazy dog. 1234567890 · ABCabc</div>
+    </div>
+
+    <div style="background:var(--surface);border-radius:var(--radius-sm);padding:1.5rem;border:1px solid var(--border)">
+      <div style="font-weight:700;font-size:.875rem;margin-bottom:1rem;color:var(--brand)">⚙️ CUSTOMIZE YOUR BRAND</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div>
+          <label style="font-size:.78rem;color:var(--text3);font-weight:600;display:block;margin-bottom:4px">BUSINESS NAME</label>
+          <input type="text" id="bizName" value="NexaSupport" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:var(--font);font-size:.875rem;outline:none" oninput="updateBrand()">
+        </div>
+        <div>
+          <label style="font-size:.78rem;color:var(--text3);font-weight:600;display:block;margin-bottom:4px">TAGLINE</label>
+          <input type="text" id="bizTagline" value="AI Customer Support" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:var(--font);font-size:.875rem;outline:none">
+        </div>
+        <div>
+          <label style="font-size:.78rem;color:var(--text3);font-weight:600;display:block;margin-bottom:4px">PRIMARY COLOR</label>
+          <input type="color" id="brandColor" value="#0F4C81" style="width:100%;height:38px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;padding:2px" oninput="updateColor(this.value)">
+        </div>
+        <div>
+          <label style="font-size:.78rem;color:var(--text3);font-weight:600;display:block;margin-bottom:4px">ACCENT COLOR</label>
+          <input type="color" id="accentColor" value="#00C9A7" style="width:100%;height:38px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;padding:2px" oninput="updateAccent(this.value)">
+        </div>
+      </div>
+      <div style="margin-top:1rem;padding:1rem;background:#F0F7FF;border-radius:10px;font-size:.82rem;color:var(--brand)">
+        <strong>🎨 Preview:</strong> <span id="brandPreview">Your chat widget will display as "NexaSupport" with the above colors.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: ANALYTICS -->
+  <div class="tab-content" id="panel-analytics">
+    <div class="section-title">Chat Analytics Dashboard</div>
+    <div class="section-sub">Real-time insights into your AI support performance</div>
+
+    <div class="metrics-grid">
+      <div class="metric"><div class="metric-num">1,247</div><div class="metric-label">Total Chats</div><div class="metric-change change-up">↑ 23% this week</div></div>
+      <div class="metric"><div class="metric-num">94%</div><div class="metric-label">AI Resolution Rate</div><div class="metric-change change-up">↑ 3% vs last week</div></div>
+      <div class="metric"><div class="metric-num">0.8s</div><div class="metric-label">Avg Response Time</div><div class="metric-change change-up">↓ 0.2s faster</div></div>
+      <div class="metric"><div class="metric-num">4.8★</div><div class="metric-label">Satisfaction Score</div><div class="metric-change change-up">↑ 0.2 pts</div></div>
+      <div class="metric"><div class="metric-num">18%</div><div class="metric-label">Escalation Rate</div><div class="metric-change change-dn">↑ 2% (review)</div></div>
+      <div class="metric"><div class="metric-num">$0.03</div><div class="metric-label">Cost per Chat</div><div class="metric-change change-up">↓ 40% vs human</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+      <div style="background:var(--surface);border-radius:var(--radius-sm);padding:1.25rem;border:1px solid var(--border)">
+        <div style="font-weight:700;font-size:.82rem;color:var(--brand);margin-bottom:1rem">TOP FAQ TOPICS</div>
+        <div id="topicBars"></div>
+      </div>
+      <div style="background:var(--surface);border-radius:var(--radius-sm);padding:1.25rem;border:1px solid var(--border)">
+        <div style="font-weight:700;font-size:.82rem;color:var(--brand);margin-bottom:1rem">WEEKLY CHAT VOLUME</div>
+        <div id="weekChart"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: DEPLOY -->
+  <div class="tab-content" id="panel-deploy">
+    <div class="section-title">Deployment Guide</div>
+    <div class="section-sub">Phase 4 & 5 — Go live and monetize your chatbot</div>
+
+    <div class="deploy-steps" style="margin-bottom:2rem">
+      <div class="deploy-step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-title">Get Claude API Key</div>
+          <div class="step-desc">Sign up at console.anthropic.com · Get your API key · Set ANTHROPIC_API_KEY env variable</div>
+        </div>
+        <span class="step-badge">Free Tier Available</span>
+      </div>
+      <div class="deploy-step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-title">Configure Your Business</div>
+          <div class="step-desc">Edit system_prompt.js with your business name, FAQ knowledge base, and tone of voice</div>
+        </div>
+        <span class="step-badge">5 minutes</span>
+      </div>
+      <div class="deploy-step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-title">Deploy to Vercel</div>
+          <div class="step-desc">Run: npx vercel deploy · Or connect GitHub repo for auto-deploy on every push</div>
+        </div>
+        <span class="step-badge">1-click Deploy</span>
+      </div>
+      <div class="deploy-step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <div class="step-title">Embed on Website</div>
+          <div class="step-desc">Add one &lt;script&gt; tag to any website · Works with Shopify, WordPress, Webflow, plain HTML</div>
+        </div>
+        <span class="step-badge">Universal</span>
+      </div>
+      <div class="deploy-step">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <div class="step-title">Add Custom Domain</div>
+          <div class="step-desc">Point your domain DNS to Vercel · Free SSL certificate auto-provisioned via Let's Encrypt</div>
+        </div>
+        <span class="step-badge">Free SSL</span>
+      </div>
+    </div>
+
+    <!-- PORTFOLIO SECTION -->
+    <div class="portfolio-demo">
+      <div class="portfolio-left">
+        <h3>💼 Phase 5 — Monetize This</h3>
+        <p>Package this chatbot as a client product or SaaS. Each instance you deploy can be a standalone business deliverable.</p>
+        <div class="portfolio-skills">
+          <span class="skill-tag">React / HTML</span>
+          <span class="skill-tag">Claude AI API</span>
+          <span class="skill-tag">WhatsApp UI</span>
+          <span class="skill-tag">Custom Branding</span>
+          <span class="skill-tag">Analytics</span>
+          <span class="skill-tag">FAQ Engine</span>
+        </div>
+      </div>
+      <div class="portfolio-right">
+        <div class="pr-item"><span class="pr-label">📦 Client Setup Fee</span><span class="pr-val">$300 – $800</span></div>
+        <div class="pr-item"><span class="pr-label">💰 Monthly SaaS</span><span class="pr-val">$49 – $149/mo</span></div>
+        <div class="pr-item"><span class="pr-label">🏪 Shopify Plugin</span><span class="pr-val">$29 – $79/mo</span></div>
+        <div class="pr-item"><span class="pr-label">🏢 Enterprise Plan</span><span class="pr-val">$499+/mo</span></div>
+        <div class="pr-item"><span class="pr-label">⭐ Portfolio Value</span><span class="pr-val">High Demand Skill</span></div>
+      </div>
+    </div>
+
+    <div style="background:var(--surface);border-radius:var(--radius-sm);padding:1.5rem;border:1px solid var(--border);margin-top:1.5rem">
+      <div style="font-weight:700;font-size:.875rem;margin-bottom:1rem;color:var(--brand)">📋 EMBED SNIPPET (copy into any website)</div>
+      <div style="background:#1A202C;border-radius:10px;padding:1.25rem;font-family:var(--mono);font-size:.78rem;color:#A0AEC0;line-height:1.7;overflow-x:auto">
+        <span style="color:#68D391">&lt;!-- NexaSupport AI Widget --&gt;</span><br>
+        <span style="color:#FC8181">&lt;script</span><br>
+        &nbsp;&nbsp;<span style="color:#F6AD55">src</span>=<span style="color:#68D391">"https://your-deploy.vercel.app/widget.js"</span><br>
+        &nbsp;&nbsp;<span style="color:#F6AD55">data-brand</span>=<span style="color:#68D391">"YourBusiness"</span><br>
+        &nbsp;&nbsp;<span style="color:#F6AD55">data-color</span>=<span style="color:#68D391">"#0F4C81"</span><br>
+        &nbsp;&nbsp;<span style="color:#F6AD55">data-position</span>=<span style="color:#68D391">"bottom-right"</span><br>
+        <span style="color:#FC8181">&gt;&lt;/script&gt;</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  Built with <strong>Claude AI API</strong> · <strong>NexaSupport</strong> — AI Customer Support Platform · Phase 1–5 Complete
+</footer>
+
+<script>
+const FAQS = [
+  {cat:'billing',icon:'💰',q:'What are your pricing plans?',a:'We offer Starter ($29/mo), Pro ($79/mo), and Enterprise (custom). All plans include unlimited AI chats.'},
+  {cat:'billing',icon:'🔄',q:'What is your refund policy?',a:'30-day money-back guarantee on all plans. No questions asked. Refunds processed within 3–5 business days.'},
+  {cat:'billing',icon:'💳',q:'What payment methods do you accept?',a:'Visa, Mastercard, Amex, PayPal, and crypto (BTC/ETH). Annual plans get 20% off.'},
+  {cat:'product',icon:'⭐',q:'What features are included?',a:'AI chat, FAQ engine, WhatsApp-style UI, custom branding, analytics dashboard, and website embed widget.'},
+  {cat:'product',icon:'🔗',q:'What integrations do you support?',a:'Shopify, WordPress, Webflow, Zapier, Slack, HubSpot, Salesforce, and any custom webhook.'},
+  {cat:'support',icon:'🔧',q:'How do I report a bug?',a:'Use the in-app feedback button or email bugs@nexasupport.com. We aim to fix critical issues within 24 hours.'},
+  {cat:'support',icon:'🚀',q:'How do I get started?',a:'Sign up, get your API key, customize branding, and paste one script tag on your site. Live in under 10 minutes.'},
+  {cat:'account',icon:'❌',q:'How do I cancel my subscription?',a:'Cancel anytime from Settings → Subscription. Your plan stays active until the end of your billing period.'},
+  {cat:'account',icon:'🔐',q:'How is my data secured?',a:'End-to-end encryption, SOC 2 compliant, GDPR ready. Data hosted on AWS in your chosen region.'},
+];
+
+function renderFAQ(items){
+  const g=document.getElementById('faqGrid');
+  g.innerHTML=items.map(f=>`
+    <div class="faq-card" onclick="injectFAQ('${f.q.replace(/'/g,"\\'")}')">
+      <div class="faq-icon">${f.icon}</div>
+      <div class="faq-q">${f.q}</div>
+      <div class="faq-a">${f.a}</div>
+      <div class="faq-arrow">→ Ask AI ↗</div>
+    </div>`).join('');
+}
+renderFAQ(FAQS);
+
+function filterFAQ(){
+  const s=document.getElementById('faqSearch').value.toLowerCase();
+  const c=document.getElementById('faqCat').value;
+  renderFAQ(FAQS.filter(f=>(c==='all'||f.cat===c)&&(f.q+f.a).toLowerCase().includes(s)));
+}
+
+function injectFAQ(q){showTab('chat');setTimeout(()=>sendQuickReply(q),200);}
+
+// CHAT
+const SYSTEM_PROMPT=`You are NexaSupport AI, a friendly and professional customer support assistant for a business. 
+Keep replies concise (2-4 sentences max), warm, and solution-focused. 
+Use emojis sparingly (1-2 per message). 
+If you don't know something specific, offer to connect them with a human agent.
+Common topics: pricing plans ($29 Starter, $79 Pro, custom Enterprise), 30-day refund policy, integrations (Shopify/WordPress/Webflow), API key setup, and deployment help.`;
+
+let convHistory=[];
+let msgCount=2;
+
+async function sendMessage(){
+  const inp=document.getElementById('chatInput');
+  const txt=inp.value.trim();
+  if(!txt)return;
+  inp.value='';
+  document.getElementById('quickReplies').style.display='none';
+  addMsg(txt,'user');
+  convHistory.push({role:'user',content:txt});
+  msgCount++;
+  document.getElementById('msgCount').textContent=msgCount;
+
+  const typing=showTyping();
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:SYSTEM_PROMPT,
+        messages:convHistory
+      })
+    });
+    const data=await res.json();
+    const reply=data?.content?.[0]?.text||"I'm here to help! Could you rephrase that?";
+    removeTyping(typing);
+    addMsg(reply,'bot');
+    convHistory.push({role:'assistant',content:reply});
+    msgCount++;
+    document.getElementById('msgCount').textContent=msgCount;
+  }catch(e){
+    removeTyping(typing);
+    addMsg("I'm having trouble connecting right now. Please try again in a moment! 🔄",'bot');
+  }
+}
+
+function addMsg(text,role){
+  const msgs=document.getElementById('chatMessages');
+  const d=document.createElement('div');
+  d.className=`msg ${role}`;
+  const now=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  d.innerHTML=`${role==='bot'?'<div class="msg-name">NexaSupport AI</div>':''}<div class="msg-bubble">${text}</div><div class="msg-time">${now}</div>`;
+  msgs.appendChild(d);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+function showTyping(){
+  const msgs=document.getElementById('chatMessages');
+  const d=document.createElement('div');
+  d.className='msg bot';d.id='typingIndicator';
+  d.innerHTML='<div class="typing"><span></span><span></span><span></span></div>';
+  msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
+  return d;
+}
+function removeTyping(el){if(el&&el.parentNode)el.parentNode.removeChild(el);}
+
+function sendQuickReply(text){
+  document.getElementById('chatInput').value=text;
+  sendMessage();
+}
+function handleKeyPress(e){if(e.key==='Enter')sendMessage();}
+function openChat(){showTab('chat');}
+
+// TABS
+function showTab(id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(p=>p.classList.remove('visible'));
+  document.getElementById('tab-'+id).classList.add('active');
+  document.getElementById('panel-'+id).classList.add('visible');
+}
+
+// BRANDING
+function updateBrand(){
+  const n=document.getElementById('bizName').value;
+  document.getElementById('brandPreview').textContent=`Your chat widget will display as "${n}" with the selected colors.`;
+}
+function updateColor(v){document.documentElement.style.setProperty('--brand',v);}
+function updateAccent(v){document.documentElement.style.setProperty('--accent',v);}
+
+// ANALYTICS BARS
+const topics=[
+  {label:'Pricing & Plans',pct:42,color:'#0F4C81'},
+  {label:'Technical Setup',pct:28,color:'#1A6BB5'},
+  {label:'Account Issues',pct:18,color:'#00C9A7'},
+  {label:'Refunds',pct:8,color:'#F6AD55'},
+  {label:'Other',pct:4,color:'#CBD5E0'},
+];
+document.getElementById('topicBars').innerHTML=topics.map(t=>`
+  <div style="margin-bottom:10px">
+    <div style="display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:3px">
+      <span style="color:var(--text2)">${t.label}</span>
+      <span style="font-weight:600;color:var(--text)">${t.pct}%</span>
+    </div>
+    <div style="background:#EEF2F7;border-radius:50px;height:8px;overflow:hidden">
+      <div style="width:${t.pct}%;height:100%;background:${t.color};border-radius:50px;transition:width .6s ease"></div>
+    </div>
+  </div>`).join('');
+
+const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const vols=[98,142,178,165,210,88,72];
+const maxV=Math.max(...vols);
+document.getElementById('weekChart').innerHTML=`
+  <div style="display:flex;align-items:flex-end;gap:8px;height:120px">
+    ${days.map((d,i)=>`
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+        <div style="font-size:.68rem;color:var(--text3);font-weight:600">${vols[i]}</div>
+        <div style="width:100%;background:${i===4?'var(--brand)':'#CBD5E0'};border-radius:4px 4px 0 0;height:${Math.round(vols[i]/maxV*90)}px;transition:height .6s ease"></div>
+        <div style="font-size:.68rem;color:var(--text3)">${d}</div>
+      </div>`).join('')}
+  </div>`;
+</script>
+</body>
+</html>
